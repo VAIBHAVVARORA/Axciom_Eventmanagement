@@ -31,3 +31,6 @@ desktop.ini
 
 # Logs
 *.log
+
+# Local developer docs (not for public repo)
+DEVELOPER_GUIDE.md
