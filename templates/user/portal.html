@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}User Portal — EventHub{% endblock %}
+{% block content %}
+<div class="portal-hero">
+    <div class="hero-content">
+        <h1>Welcome back, <span class="highlight">{{ current_user.name }}</span>! 👋</h1>
+        <p>Discover events, products, and more from our verified vendors.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('user.products') }}" class="btn btn-primary btn-lg">Browse Products</a>
+            <a href="{{ url_for('user.request_item') }}" class="btn btn-outline btn-lg">Request an Item</a>
+        </div>
+    </div>
+    <div class="hero-decoration">⬡</div>
+</div>
+
+<!-- CATEGORY DROPDOWN FILTER -->
+<div class="section">
+    <div class="section-header">
+        <h2>Shop by Category</h2>
+        <div class="dropdown-wrapper">
+            <select class="category-dropdown" onchange="window.location='/user/products?category='+this.value">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="quick-links-grid">
+        <a href="{{ url_for('user.cart') }}" class="quick-card">
+            <div class="quick-icon">🛒</div>
+            <div class="quick-label">My Cart</div>
+        </a>
+        <a href="{{ url_for('user.order_status') }}" class="quick-card">
+            <div class="quick-icon">📦</div>
+            <div class="quick-label">My Orders</div>
+        </a>
+        <a href="{{ url_for('user.request_item') }}" class="quick-card">
+            <div class="quick-icon">📝</div>
+            <div class="quick-label">Request Item</div>
+        </a>
+        <a href="{{ url_for('user.products') }}" class="quick-card">
+            <div class="quick-icon">🛍️</div>
+            <div class="quick-label">All Products</div>
+        </a>
+    </div>
+</div>
+{% endblock %}

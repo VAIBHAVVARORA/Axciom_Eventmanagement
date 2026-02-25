@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}All Orders — EventHub Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📋 All Orders</h1>
+    <p>View and update order status across the platform</p>
+</div>
+
+<!-- FILTER BY STATUS -->
+<div class="filter-bar">
+    <div class="filter-form">
+        {% for s in ['', 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'] %}
+        <a href="{{ url_for('admin.all_orders', status=s) }}"
+            class="btn btn-sm {% if status_filter == s %}btn-primary{% else %}btn-outline{% endif %}">
+            {{ s.title() if s else 'All' }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if orders %}
+<div class="products-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>User</th>
+                <th>Items</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Update</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ "%05d"|format(order.id) }}</td>
+                <td>{{ order.user.name }}</td>
+                <td>{{ order.items|length }} item(s)</td>
+                <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                <td>{{ order.payment_method.upper() }}</td>
+                <td><span class="status-badge status-{{ order.status }}">{{ order.status.replace('_',' ').title()
+                        }}</span></td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.id) }}"
+                        class="inline-form">
+                        <select name="status" class="filter-select-xs">
+                            {% for s in ['pending','confirmed','shipped','delivered','cancelled'] %}
+                            <option value="{{ s }}" {% if order.status==s %}selected{% endif %}>{{ s.title() }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-xs">Update</button>
+                    </form>
+                </td>
+                <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No orders found</h3>
+</div>
+{% endif %}
+{% endblock %}

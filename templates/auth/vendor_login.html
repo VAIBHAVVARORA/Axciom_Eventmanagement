@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Vendor Login — EventHub{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon vendor-icon">🏪</div>
+            <h1>Vendor Portal</h1>
+            <p>Sign in to manage your products</p>
+        </div>
+        <form method="POST" action="{{ url_for('auth.vendor_login') }}" class="auth-form">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" required placeholder="vendor@example.com" />
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="••••••••" />
+            </div>
+            <button type="submit" class="btn btn-vendor btn-full">Login as Vendor</button>
+        </form>
+        <div class="auth-footer">
+            <p><a href="{{ url_for('auth.user_login') }}">User Login</a> · <a
+                    href="{{ url_for('auth.admin_login') }}">Admin Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

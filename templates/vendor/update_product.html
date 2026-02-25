@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Update Product — EventHub{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>✏️ Update Product</h1>
+    <p>Edit product details — state will change on save</p>
+</div>
+
+<div class="form-page-container">
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('vendor.update_product', product_id=product.id) }}" class="auth-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" name="name" value="{{ product.name }}" required />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category" value="{{ product.category or '' }}" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3">{{ product.description or '' }}</textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number" name="price" step="0.01" value="{{ product.price }}" required />
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity</label>
+                    <input type="number" name="stock" value="{{ product.stock }}" required />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" name="image_url" value="{{ product.image_url or '' }}" />
+                </div>
+                <div class="form-group">
+                    <label>Status (State Change)</label>
+                    <select name="status" class="filter-select">
+                        <option value="available" {% if product.status=='available' %}selected{% endif %}>✅ Available
+                        </option>
+                        <option value="out_of_stock" {% if product.status=='out_of_stock' %}selected{% endif %}>❌ Out of
+                            Stock</option>
+                        <option value="discontinued" {% if product.status=='discontinued' %}selected{% endif %}>🚫
+                            Discontinued</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="{{ url_for('vendor.product_status') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

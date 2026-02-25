@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Order Placed! — EventHub{% endblock %}
+{% block content %}
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-animation">
+            <div class="success-checkmark">✓</div>
+        </div>
+        <h1>Order Placed Successfully!</h1>
+        <p>Thank you for your order. We'll process it right away.</p>
+
+        <div class="order-detail-card">
+            <div class="order-detail-row">
+                <span>Order ID</span>
+                <strong>#{{ "%05d"|format(order.id) }}</strong>
+            </div>
+            <div class="order-detail-row">
+                <span>Total Amount</span>
+                <strong>₹{{ "%.2f"|format(order.total_amount) }}</strong>
+            </div>
+            <div class="order-detail-row">
+                <span>Payment Method</span>
+                <strong>{{ order.payment_method.upper() }}</strong>
+            </div>
+            <div class="order-detail-row">
+                <span>Status</span>
+                <span class="status-badge status-pending">{{ order.status.title() }}</span>
+            </div>
+            <div class="order-detail-row">
+                <span>Shipping To</span>
+                <span>{{ order.shipping_address }}</span>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <a href="{{ url_for('user.order_status') }}" class="btn btn-primary">Track My Orders</a>
+            <a href="{{ url_for('user.products') }}" class="btn btn-outline">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

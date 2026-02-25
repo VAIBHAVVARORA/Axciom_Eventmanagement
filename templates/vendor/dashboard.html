@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Vendor Dashboard — EventHub{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>🏪 Vendor Dashboard</h1>
+    <p>Welcome, <strong>{{ current_user.business_name or current_user.name }}</strong></p>
+</div>
+
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-value">{{ total_products }}</div>
+        <div class="stat-label">Total Products</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ available }}</div>
+        <div class="stat-label">Available</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ requests|length }}</div>
+        <div class="stat-label">Pending Requests</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- PRODUCTS OVERVIEW -->
+    <div class="dash-section">
+        <div class="dash-section-header">
+            <h2>My Products</h2>
+            <a href="{{ url_for('vendor.add_item') }}" class="btn btn-primary btn-sm">+ Add Item</a>
+        </div>
+        {% if products %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products[:5] %}
+                <tr>
+                    <td>{{ p.name }}</td>
+                    <td>₹{{ "%.2f"|format(p.price) }}</td>
+                    <td>{{ p.stock }}</td>
+                    <td><span class="status-badge status-{{ p.status }}">{{ p.status.replace('_',' ').title() }}</span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('vendor.update_product', product_id=p.id) }}"
+                            class="btn btn-outline btn-xs">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <a href="{{ url_for('vendor.product_status') }}" class="view-all-link">View all products →</a>
+        {% else %}
+        <div class="empty-state-sm">No products yet. <a href="{{ url_for('vendor.add_item') }}">Add your first item.</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- USER REQUESTS -->
+    <div class="dash-section">
+        <div class="dash-section-header">
+            <h2>User Requests</h2>
+        </div>
+        {% if requests %}
+        <div class="request-list">
+            {% for req in requests %}
+            <div class="request-chip-card">
+                <strong>{{ req.item_name }}</strong>
+                <span class="req-category">{{ req.category or 'Any' }}</span>
+                <p>{{ req.description[:60] ~ '...' if req.description and req.description|length > 60 else
+                    req.description or 'No description' }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state-sm">No pending user requests.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

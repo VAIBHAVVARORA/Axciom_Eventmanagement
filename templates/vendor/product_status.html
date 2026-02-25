@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Product Status — EventHub{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📊 Product Status</h1>
+    <p>Manage and monitor all your listed products</p>
+    <a href="{{ url_for('vendor.add_item') }}" class="btn btn-primary" style="margin-top:10px">+ Add New Product</a>
+</div>
+
+{% if products %}
+<div class="products-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ p.name }}</strong></td>
+                <td>{{ p.category or '—' }}</td>
+                <td>₹{{ "%.2f"|format(p.price) }}</td>
+                <td>
+                    <span
+                        class="{% if p.stock == 0 %}text-danger{% elif p.stock < 5 %}text-warning{% else %}text-success{% endif %}">
+                        {{ p.stock }}
+                    </span>
+                </td>
+                <td><span class="status-badge status-{{ p.status }}">{{ p.status.replace('_',' ').title() }}</span></td>
+                <td class="action-btns">
+                    <a href="{{ url_for('vendor.update_product', product_id=p.id) }}"
+                        class="btn btn-outline btn-xs">Edit</a>
+                    <form method="POST" action="{{ url_for('vendor.delete_product', product_id=p.id) }}"
+                        style="display:inline" onsubmit="return confirm('Delete this product?')">
+                        <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📦</div>
+    <h3>No products yet</h3>
+    <p>Start by adding your first product.</p>
+    <a href="{{ url_for('vendor.add_item') }}" class="btn btn-primary">Add Product</a>
+</div>
+{% endif %}
+{% endblock %}

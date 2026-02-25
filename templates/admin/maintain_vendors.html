@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Maintain Vendors — EventHub Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>🏪 Maintain Vendors</h1>
+    <p>Manage vendor accounts and their access</p>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('admin.maintain_vendors') }}" class="filter-form">
+        <input type="text" name="search" placeholder="Search by name or email..." value="{{ search }}"
+            class="search-input" />
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search %}<a href="{{ url_for('admin.maintain_vendors') }}" class="btn btn-outline">Clear</a>{% endif %}
+    </form>
+</div>
+
+{% if vendors %}
+<div class="products-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Business</th>
+                <th>Email</th>
+                <th>Joined</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vendor in vendors %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ vendor.name }}</strong></td>
+                <td>{{ vendor.business_name or '—' }}</td>
+                <td>{{ vendor.email }}</td>
+                <td>{{ vendor.created_at.strftime('%d %b %Y') }}</td>
+                <td>
+                    <span
+                        class="status-badge {% if vendor.is_active %}status-available{% else %}status-discontinued{% endif %}">
+                        {% if vendor.is_active %}Active{% else %}Suspended{% endif %}
+                    </span>
+                </td>
+                <td class="action-btns">
+                    <form method="POST" action="{{ url_for('admin.toggle_vendor', vendor_id=vendor.id) }}"
+                        style="display:inline">
+                        <button type="submit" class="btn btn-outline btn-xs">
+                            {% if vendor.is_active %}Suspend{% else %}Activate{% endif %}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.delete_vendor', vendor_id=vendor.id) }}"
+                        style="display:inline" onsubmit="return confirm('Delete this vendor and all their products?')">
+                        <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🏪</div>
+    <h3>No vendors found</h3>
+</div>
+{% endif %}
+{% endblock %}

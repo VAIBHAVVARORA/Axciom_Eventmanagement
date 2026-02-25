@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Maintain Users — EventHub Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>👥 Maintain Users</h1>
+    <p>Manage registered user accounts</p>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('admin.maintain_users') }}" class="filter-form">
+        <input type="text" name="search" placeholder="Search by name or email..." value="{{ search }}"
+            class="search-input" />
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search %}<a href="{{ url_for('admin.maintain_users') }}" class="btn btn-outline">Clear</a>{% endif %}
+    </form>
+</div>
+
+{% if users %}
+<div class="products-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Joined</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ user.name }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
+                <td>
+                    <span
+                        class="status-badge {% if user.is_active_user %}status-available{% else %}status-discontinued{% endif %}">
+                        {% if user.is_active_user %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </td>
+                <td class="action-btns">
+                    <form method="POST" action="{{ url_for('admin.toggle_user', user_id=user.id) }}"
+                        style="display:inline">
+                        <button type="submit" class="btn btn-outline btn-xs">
+                            {% if user.is_active_user %}Deactivate{% else %}Activate{% endif %}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                        style="display:inline" onsubmit="return confirm('Permanently delete this user?')">
+                        <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">👥</div>
+    <h3>No users found</h3>
+</div>
+{% endif %}
+{% endblock %}

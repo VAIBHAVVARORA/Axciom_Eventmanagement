@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — EventHub{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>🔐 Admin Dashboard</h1>
+    <p>Full system control panel — Welcome, {{ current_user.name }}</p>
+</div>
+
+<div class="stats-row stats-row-4">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">🏪</div>
+        <div class="stat-value">{{ total_vendors }}</div>
+        <div class="stat-label">Total Vendors</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-icon">📦</div>
+        <div class="stat-value">{{ total_products }}</div>
+        <div class="stat-label">Products Listed</div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">🛒</div>
+        <div class="stat-value">{{ total_orders }}</div>
+        <div class="stat-label">Total Orders</div>
+    </div>
+</div>
+
+<div class="admin-alert" {% if pending_orders==0 %}style="display:none" {% endif %}>
+    ⚠️ <strong>{{ pending_orders }}</strong> orders are pending processing.
+    <a href="{{ url_for('admin.all_orders', status='pending') }}" class="btn btn-sm btn-outline"
+        style="margin-left:10px">Review</a>
+</div>
+
+<!-- RECENT ORDERS -->
+<div class="dash-section">
+    <div class="dash-section-header">
+        <h2>Recent Orders</h2>
+        <a href="{{ url_for('admin.all_orders') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if recent_orders %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>User</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recent_orders %}
+            <tr>
+                <td>#{{ "%05d"|format(order.id) }}</td>
+                <td>{{ order.user.name }}</td>
+                <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                <td><span class="status-badge status-{{ order.status }}">{{ order.status.replace('_',' ').title()
+                        }}</span></td>
+                <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No orders yet.</p>
+    {% endif %}
+</div>
+
+<div class="admin-quick-links">
+    <a href="{{ url_for('admin.maintain_users') }}" class="quick-card">
+        <div class="quick-icon">👥</div>
+        <div class="quick-label">Manage Users</div>
+    </a>
+    <a href="{{ url_for('admin.maintain_vendors') }}" class="quick-card">
+        <div class="quick-icon">🏪</div>
+        <div class="quick-label">Manage Vendors</div>
+    </a>
+    <a href="{{ url_for('admin.all_orders') }}" class="quick-card">
+        <div class="quick-icon">📋</div>
+        <div class="quick-label">All Orders</div>
+    </a>
+</div>
+{% endblock %}
